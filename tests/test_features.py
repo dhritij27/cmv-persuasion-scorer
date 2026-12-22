@@ -160,3 +160,30 @@ def test_external_pairwise_counts_ties_as_half():
     ties = np.array([False, False, False, True])
     correct = pairwise(pred, truth, ties)
     assert list(correct) == [1.0, 0.0, 0.0, 0.5]
+
+
+# --- Feedback engine (Argument Coach) ---------------------------------------
+
+from feedback import LESSONS, highlights, percentile  # noqa: E402
+
+
+def test_percentile_interpolates_against_reference_scores():
+    ref = {"score_quantiles": [0.0, 0.2, 0.4, 0.6, 0.8]}  # 0, 25, 50, 75, 100th percentiles
+    assert percentile(0.4, ref) == pytest.approx(50.0)
+    assert percentile(0.1, ref) == pytest.approx(12.5)
+    assert percentile(-1.0, ref) == 0.0 and percentile(5.0, ref) == 100.0
+
+
+def test_highlights_mark_reused_op_words_and_lexicon_hits():
+    h = highlights("CMV: Public transit should be free.",
+                   "Free transit obviously sounds great, but I think it might hurt service.")
+    assert h["reused"] == ["free", "transit"]
+    assert h["certainty"] == ["obviously"]
+    assert {"i think", "might"} <= set(h["hedges"])
+    assert highlights("", "Free transit is great.")["reused"] == []
+
+
+def test_lessons_reference_real_features():
+    from features import TEXT_FEATURE_COLS
+    for lesson in LESSONS:
+        assert set(lesson["features"]) <= set(TEXT_FEATURE_COLS), lesson["id"]

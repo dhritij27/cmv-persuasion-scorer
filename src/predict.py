@@ -68,6 +68,7 @@ def score(scorer, op_text: str, reply_text: str, top: int = 8) -> dict:
         "threshold": scorer["threshold"],
         "predicted_persuasive": prob >= scorer["threshold"],
         "features": feats,
+        "contributions": {c: float(v) for c, v in zip(cols, hand_contrib)},
         "top_positive_features": [(cols[i], hand_contrib[i]) for i in order[::-1][:top] if hand_contrib[i] > 0],
         "top_negative_features": [(cols[i], hand_contrib[i]) for i in order[:top] if hand_contrib[i] < 0],
         "top_positive_terms": [t for t in term_contrib[::-1][:top] if t[1] > 0],

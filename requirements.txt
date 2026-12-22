@@ -12,3 +12,5 @@ pytest
 jupyter
 kagglehub
 datasets
+fastapi
+uvicorn[standard]

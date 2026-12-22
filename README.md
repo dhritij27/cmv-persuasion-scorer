@@ -130,6 +130,26 @@ These are associations from a linear model over correlated features, not causal 
 
 **7. What *sounds* persuasive is not what *changes minds*.** On Persuasive-Pairs the CMV scorer is at chance (49%), while simply picking the longer text gets 67%. This isn't a bug: the scorer's length preference points the right way, but its other learned preferences run against the raters. In the rewrites people judged more persuasive, certainty words go *up* (+0.23 per 100 words) and hedges go *down* (−0.82), the reverse of CMV, where certainty hurts and hedging helps slightly. The scorer's vocabulary component is even below chance (41% on a 600-pair diagnostic sample). Raters reading a standalone paraphrase reward confident, assertive wording; OPs in a live debate award deltas to replies that are qualified and engage their words. This also sets a boundary on the scorer: it ranks arguments in a CMV-style exchange, and should not be read as a general "how persuasive does this text sound" meter.
 
+## Argument Coach: the scorer as a learning tool
+
+![Argument Coach](reports/figures/argument_coach.png)
+
+A small web app that turns the model into feedback a learner can act on. Paste a view you disagree with and your reply, and it shows:
+
+- **Where you stand:** a percentile against 38,181 real CMV replies from held-out threads, with a marker for the typical reply that actually earned a delta (81st percentile).
+- **What to try and what's working:** lessons such as *Speak the OP's language* or *Ease off absolute language*, each comparing your reply with the median delta-winning reply (for example "You reused 4% of the OP's key words; the median delta-winning reply reused 10%").
+- **Where in your text:** the OP words you reused, your qualifiers, and your absolute language, highlighted.
+
+The lessons come straight from the deployed model: it is linear, so each feature's contribution to the score is exact, and related features are grouped into a lesson ([`src/feedback.py`](src/feedback.py)). The app says plainly that it is tuned for debate replies, because on standalone text the scorer is at chance (takeaway 7).
+
+```bash
+python src/feedback.py               # once: build the percentile/benchmark reference
+cd web && npm install && npm run build && cd ..
+python app/api.py                    # open http://localhost:8000
+```
+
+For development, run `python app/api.py` and `npm run dev` in `web/` (Vite proxies `/api` to the server). Stack: FastAPI back end ([`app/api.py`](app/api.py)), React + TypeScript front end built with Vite ([`web/`](web/)).
+
 ## Scoring your own argument
 
 ```bash
@@ -164,6 +184,7 @@ The score comes from a class-balanced model, so treat it as a ranking signal rat
 - `pandas` / `numpy` / `pyarrow` — data handling
 - `textstat`, `vaderSentiment` — readability and sentiment features
 - `matplotlib` — figures; `pytest` — tests
+- `FastAPI` + `uvicorn`, React + TypeScript + Vite — the Argument Coach app
 
 ## Project Structure
 
@@ -180,7 +201,10 @@ cmv-persuasion-scorer/
 │   ├── features.py       # grouped feature extraction (parallel)
 │   ├── train.py          # both tasks, CV, stacking, bootstrap CIs, ablation, figures
 │   ├── predict.py        # score and explain a single reply
+│   ├── feedback.py       # model contributions → lessons, percentiles, highlights
 │   └── evaluate_external.py  # out-of-domain test on Persuasive-Pairs
+├── app/api.py            # Argument Coach API server (FastAPI)
+├── web/                  # Argument Coach front end (React + TypeScript + Vite)
 ├── tests/                # pytest unit tests for features, labels, and metrics
 ├── requirements.txt
 └── README.md
