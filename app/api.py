@@ -5,8 +5,8 @@ Web server for the Argument Coach app: a JSON API around the scorer and the
 feedback engine, plus the built React front end (web/dist) when present.
 
 Usage:
-    python app/api.py                 # http://localhost:8000
-    python app/api.py --port 8001
+    uv run cmv-coach                 # http://localhost:8000
+    uv run cmv-coach --port 8001
 
 Development: run this, then `npm run dev` in web/ (Vite proxies /api here).
 """
@@ -61,7 +61,7 @@ if os.path.isdir(WEB_DIST):
         return FileResponse(os.path.join(WEB_DIST, "index.html"))
 
 
-if __name__ == "__main__":
+def main():
     import uvicorn
 
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[1])
@@ -71,3 +71,7 @@ if __name__ == "__main__":
     if not os.path.isdir(WEB_DIST):
         print("web/dist not found: serving the API only. Build the UI with `cd web && npm install && npm run build`.")
     uvicorn.run(app, host=args.host, port=args.port)
+
+
+if __name__ == "__main__":
+    main()

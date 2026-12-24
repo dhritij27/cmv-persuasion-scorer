@@ -26,7 +26,7 @@ Count-style features are expressed as rates per 100 words so they are not
 just proxies for length (which is captured explicitly by the length group).
 
 Usage:
-    python src/features.py
+    uv run cmv-features
 
 Input:
     data/processed/comments.parquet, data/processed/ops.parquet  (from data_loader.py)
