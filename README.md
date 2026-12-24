@@ -213,7 +213,7 @@ cmv-persuasion-scorer/
 ## Setup & Usage
 
 ```bash
-git clone https://github.com/<your-username>/cmv-persuasion-scorer.git
+git clone https://github.com/dhritij27/cmv-persuasion-scorer.git
 cd cmv-persuasion-scorer
 pip install -r requirements.txt
 
@@ -227,6 +227,15 @@ pytest tests
 ```
 
 `argument_transfer.py` downloads PERSUADE through `kagglehub`, which needs Kaggle credentials (`~/.kaggle/kaggle.json` or `KAGGLE_USERNAME`/`KAGGLE_KEY`); pass `--path` to use a local copy of `persuade2_train_srctexts.csv` instead, and `--skip-eval` to skip the leave-one-prompt-out evaluation. `train.py` options: `--folds`, `--bootstrap`, `--skip-ablation`, and `--figures-only` (redraw figures from saved predictions).
+
+## How AI was used
+
+I wrote the first version of this project myself in August 2026: data loading, feature extraction, training, and the first results. Since November 2026 I've built it with [Claude Code](https://claude.com/claude-code), an AI coding assistant; every commit from `857d2ba` onward is marked as co-authored.
+
+- **My part:** choosing the problem, picking the extra datasets and how to use them (PERSUADE as transfer features, Persuasive-Pairs as an external test only), deciding to turn the scorer into a feedback tool for learners, reviewing the results, and choosing what to publish.
+- **The AI's part:** writing most of the code since November, including the label fix, the evaluation pipeline, the PERSUADE transfer models, the external evaluation, and the Argument Coach app.
+- **The label fix:** when I asked Claude Code to improve the project, it found that my original labels leaked. About half of the "persuasive" examples were the OP's own "thanks, you changed my view" replies. Fixing that lowered the headline numbers, and I kept the corrected ones.
+- **How results are checked:** unit tests, an official held-out thread split, bootstrap confidence intervals, and a test on an outside dataset where the scorer does no better than chance. Every reported number is saved in [`reports/results/`](reports/results/).
 
 ## References
 
