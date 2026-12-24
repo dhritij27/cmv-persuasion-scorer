@@ -9,8 +9,8 @@ regression), produced by train.py. Only text is used, so it works on any
 draft reply -- no thread metadata needed.
 
 Usage:
-    python src/predict.py --op "CMV: ..." --reply "I see your point, but..."
-    python src/predict.py --op-file op.txt --reply-file reply.txt [--top 8]
+    uv run cmv-predict --op "CMV: ..." --reply "I see your point, but..."
+    uv run cmv-predict --op-file op.txt --reply-file reply.txt [--top 8]
 
 Note: the model was trained with balanced class weights, so the score is a
 ranking signal, not a calibrated probability. Compare it to the decision

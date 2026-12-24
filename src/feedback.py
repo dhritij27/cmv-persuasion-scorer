@@ -14,7 +14,7 @@ The raw score is also converted to a percentile against real CMV replies in
 held-out test threads, which is easier to read than a class-weighted score.
 
 Usage:
-    python src/feedback.py      # build models/feedback_reference.json
+    uv run cmv-feedback      # build models/feedback_reference.json
 
 Requires the outputs of features.py and train.py.
 """
@@ -132,7 +132,7 @@ def build_reference() -> dict:
 
 def load_reference(path=REFERENCE_PATH) -> dict:
     if not os.path.exists(path):
-        raise FileNotFoundError(f"{path} not found. Run `python src/feedback.py` first.")
+        raise FileNotFoundError(f"{path} not found. Run `uv run cmv-feedback` first.")
     with open(path) as f:
         return json.load(f)
 

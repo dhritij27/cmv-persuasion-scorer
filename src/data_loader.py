@@ -31,7 +31,7 @@ Cleaning
   challengers often add *after* winning, so they leak the label.
 
 Usage:
-    python src/data_loader.py
+    uv run cmv-data
 
 Output:
     data/processed/comments.parquet   one row per challenger comment
@@ -42,6 +42,7 @@ import html
 import os
 import re
 
+import certifi
 import numpy as np
 import pandas as pd
 from convokit import Corpus, download
@@ -68,6 +69,9 @@ def clean_text(text: str) -> str:
 def load_corpus() -> Corpus:
     """Download (or load cached) the CMV winning-args-corpus."""
     print(f"Loading corpus: {RAW_CORPUS_NAME} (this may take a few minutes on first run)...")
+    # uv's Python uses the system CA file, which on macOS can lack the root that
+    # signs ConvoKit's server; certifi's bundle has it.
+    os.environ.setdefault("SSL_CERT_FILE", certifi.where())
     corpus = Corpus(filename=download(RAW_CORPUS_NAME))
     corpus.print_summary_stats()
     return corpus

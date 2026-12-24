@@ -34,7 +34,7 @@ Methodology
       also fit each group alone, to measure what each contributes.
 
 Usage:
-    python src/train.py [--folds 5] [--bootstrap 500] [--skip-ablation] [--figures-only]
+    uv run cmv-train [--folds 5] [--bootstrap 500] [--skip-ablation] [--figures-only]
 
 Outputs:
     models/scorer.joblib                deployable TF-IDF + hand-crafted model (predict.py)

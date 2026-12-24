@@ -1,0 +1,52 @@
+[project]
+name = "cmv-persuasion-scorer"
+version = "0.1.0"
+description = "Predicts whether an argument will change someone's mind, trained on r/changemyview deltas"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "certifi",
+    "convokit",
+    "datasets",
+    "fastapi",
+    "joblib",
+    "kagglehub",
+    "matplotlib",
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "scikit-learn>=1.4",
+    "scipy",
+    "textstat",
+    "uvicorn[standard]",
+    "vaderSentiment",
+]
+
+[project.scripts]
+cmv-data = "src.data_loader:main"
+cmv-transfer = "src.argument_transfer:main"
+cmv-features = "src.features:main"
+cmv-train = "src.train:main"
+cmv-predict = "src.predict:main"
+cmv-evaluate = "src.evaluate_external:main"
+cmv-feedback = "src.feedback:main"
+cmv-coach = "app.api:main"
+
+[dependency-groups]
+dev = [
+    "jupyter",
+    "pytest",
+]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["src", "app"]
+module-root = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

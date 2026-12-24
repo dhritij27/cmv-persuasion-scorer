@@ -143,17 +143,17 @@ A small web app that turns the model into feedback a learner can act on. Paste a
 The lessons come straight from the deployed model: it is linear, so each feature's contribution to the score is exact, and related features are grouped into a lesson ([`src/feedback.py`](src/feedback.py)). The app says plainly that it is tuned for debate replies, because on standalone text the scorer is at chance (takeaway 7).
 
 ```bash
-python src/feedback.py               # once: build the percentile/benchmark reference
+uv run cmv-feedback                  # once: build the percentile/benchmark reference
 cd web && npm install && npm run build && cd ..
-python app/api.py                    # open http://localhost:8000
+uv run cmv-coach                     # open http://localhost:8000
 ```
 
-For development, run `python app/api.py` and `npm run dev` in `web/` (Vite proxies `/api` to the server). Stack: FastAPI back end ([`app/api.py`](app/api.py)), React + TypeScript front end built with Vite ([`web/`](web/)).
+For development, run `uv run cmv-coach` and `npm run dev` in `web/` (Vite proxies `/api` to the server). Stack: FastAPI back end ([`app/api.py`](app/api.py)), React + TypeScript front end built with Vite ([`web/`](web/)).
 
 ## Scoring your own argument
 
 ```bash
-python src/predict.py \
+uv run cmv-predict \
   --op "CMV: Public transit should be free. Fares are a regressive tax on poor riders." \
   --reply "I see where you're coming from, but consider what happened in cities that tried it..."
 ```
@@ -183,7 +183,7 @@ The score comes from a class-balanced model, so treat it as a ranking signal rat
 - `scikit-learn` — logistic regression, histogram gradient boosting, grouped CV
 - `pandas` / `numpy` / `pyarrow` — data handling
 - `textstat`, `vaderSentiment` — readability and sentiment features
-- `matplotlib` — figures; `pytest` — tests
+- `matplotlib` — figures; `pytest` — tests; `uv` — environment, lockfile, and commands
 - `FastAPI` + `uvicorn`, React + TypeScript + Vite — the Argument Coach app
 
 ## Project Structure
@@ -206,27 +206,46 @@ cmv-persuasion-scorer/
 ├── app/api.py            # Argument Coach API server (FastAPI)
 ├── web/                  # Argument Coach front end (React + TypeScript + Vite)
 ├── tests/                # pytest unit tests for features, labels, and metrics
-├── requirements.txt
+├── pyproject.toml        # dependencies and `cmv-*` commands
+├── uv.lock               # pinned dependency versions
+├── .python-version       # Python version uv uses
 └── README.md
 ```
 
 ## Setup & Usage
 
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then:
+
 ```bash
 git clone https://github.com/dhritij27/cmv-persuasion-scorer.git
 cd cmv-persuasion-scorer
-pip install -r requirements.txt
+uv sync                  # creates .venv from uv.lock (installs Python 3.12 if needed)
 
-python src/data_loader.py        # ~1 min:  download CMV corpus, build labeled comments
-python src/argument_transfer.py  # ~20 min: download PERSUADE (Kaggle), train + evaluate transfer models
-python src/features.py           # ~3 min:  extract features (uses all CPU cores)
-python src/train.py              # ~15 min: train/evaluate both tasks, ablation, figures
-python src/predict.py --op "..." --reply "..."
-python src/evaluate_external.py  # ~1 min:  external test on Persuasive-Pairs (Hugging Face)
-pytest tests
+uv run cmv-data          # ~1 min:  download CMV corpus, build labeled comments
+uv run cmv-transfer      # ~20 min: download PERSUADE (Kaggle), train + evaluate transfer models
+uv run cmv-features      # ~3 min:  extract features (uses all CPU cores)
+uv run cmv-train         # ~15 min: train/evaluate both tasks, ablation, figures
+uv run cmv-predict --op "..." --reply "..."
+uv run cmv-evaluate      # ~1 min:  external test on Persuasive-Pairs (Hugging Face)
+uv run pytest
 ```
 
-`argument_transfer.py` downloads PERSUADE through `kagglehub`, which needs Kaggle credentials (`~/.kaggle/kaggle.json` or `KAGGLE_USERNAME`/`KAGGLE_KEY`); pass `--path` to use a local copy of `persuade2_train_srctexts.csv` instead, and `--skip-eval` to skip the leave-one-prompt-out evaluation. `train.py` options: `--folds`, `--bootstrap`, `--skip-ablation`, and `--figures-only` (redraw figures from saved predictions).
+Run the commands from the project root, since data and model paths are relative to it. They are defined under `[project.scripts]` in [`pyproject.toml`](pyproject.toml):
+
+| Command | Runs |
+|---|---|
+| `cmv-data` | `src/data_loader.py` |
+| `cmv-transfer` | `src/argument_transfer.py` |
+| `cmv-features` | `src/features.py` |
+| `cmv-train` | `src/train.py` |
+| `cmv-predict` | `src/predict.py` |
+| `cmv-evaluate` | `src/evaluate_external.py` |
+| `cmv-feedback` | `src/feedback.py` |
+| `cmv-coach` | `app/api.py` |
+
+Add a dependency with `uv add <package>` (`uv add --dev <package>` for development tools) and commit both `pyproject.toml` and `uv.lock`.
+
+`cmv-transfer` downloads PERSUADE through `kagglehub`, which needs Kaggle credentials (`~/.kaggle/kaggle.json` or `KAGGLE_USERNAME`/`KAGGLE_KEY`); pass `--path` to use a local copy of `persuade2_train_srctexts.csv` instead, and `--skip-eval` to skip the leave-one-prompt-out evaluation. `cmv-train` options: `--folds`, `--bootstrap`, `--skip-ablation`, and `--figures-only` (redraw figures from saved predictions).
 
 ## How AI was used
 

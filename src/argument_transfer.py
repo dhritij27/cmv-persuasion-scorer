@@ -25,7 +25,7 @@ Evaluation of the PERSUADE models uses leave-one-prompt-out CV: CMV topics
 are unseen by these models, so cross-topic accuracy is the relevant number.
 
 Usage:
-    python src/argument_transfer.py [--path /path/to/persuade2_train_srctexts.csv]
+    uv run cmv-transfer [--path /path/to/persuade2_train_srctexts.csv]
 
     Without --path, the dataset is downloaded with kagglehub
     (julesking/tla-lab-persuade-dataset).
@@ -218,7 +218,7 @@ def split_chunks(text: str):
 def load_models(path=MODEL_PATH):
     if not os.path.exists(path):
         raise FileNotFoundError(
-            f"{path} not found. Run `python src/argument_transfer.py` first to train "
+            f"{path} not found. Run `uv run cmv-transfer` first to train "
             "the PERSUADE argument models.")
     return joblib.load(path)
 

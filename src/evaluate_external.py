@@ -22,7 +22,7 @@ Baselines:
     - sentiment (VADER)      more positive text wins
 
 Usage:
-    python src/evaluate_external.py [--bootstrap 1000]
+    uv run cmv-evaluate [--bootstrap 1000]
 
 Output:
     reports/results/persuasive_pairs_eval.csv
